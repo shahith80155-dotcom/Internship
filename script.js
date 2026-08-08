@@ -1,7 +1,7 @@
 const form = document.getElementById("blogForm");
 
 if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         let title = document.getElementById("title").value.trim();
@@ -9,24 +9,21 @@ if (form) {
         let content = document.getElementById("content").value.trim();
         let messageEl = document.getElementById("message");
 
-        if (title.length < 3) {
+        if (title.length < 3 || author.length < 2 || content.length < 10) {
             messageEl.style.color = "red";
-            messageEl.textContent = "Title must be at least 3 characters.";
-            return;
-        }
-        if (author.length < 2) {
-            messageEl.style.color = "red";
-            messageEl.textContent = "Please enter a valid author name.";
-            return;
-        }
-        if (content.length < 10) {
-            messageEl.style.color = "red";
-            messageEl.textContent = "Content must be at least 10 characters.";
+            messageEl.textContent = "Please fill all fields correctly.";
             return;
         }
 
+        let response = await fetch("/add-blog", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, author, content })
+        });
+
+        let data = await response.json();
         messageEl.style.color = "green";
-        messageEl.textContent = "Form validated! (Backend connection added on Day 6)";
-        console.log({ title, author, content });
+        messageEl.textContent = data.message;
+        form.reset();
     });
 }
