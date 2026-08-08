@@ -250,3 +250,21 @@ button {
 button:active {
     transform: scale(0.96);
 }
+/* Responsive breakpoint */
+@media (max-width: 600px) {
+    nav a {
+        display: block;
+        margin: 8px 0;
+    }
+    section {
+        width: 95%;
+    }
+    header h1 {
+        font-size: 1.5rem;
+    }
+    article .edit-btn,
+    article .delete-btn {
+        width: 100%;
+        margin: 6px 0;
+    }
+}
