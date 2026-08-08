@@ -25,5 +25,67 @@
     <p>&copy; 2026 My Blog. All rights reserved.</p>
 </footer>
 
+<script>
+    const container = document.getElementById("blog-list");
+
+    function loadBlogs() {
+        fetch("/blogs")
+            .then(res => res.json())
+            .then(blogs => {
+                container.innerHTML = "";
+                if (blogs.length === 0) {
+                    container.innerHTML = "<p>No blogs yet.</p>";
+                    return;
+                }
+                blogs.forEach(blog => {
+                    const article = document.createElement("article");
+                    article.innerHTML = `
+                        <h2 class="blog-title">${blog.title}</h2>
+                        <p><strong>Author:</strong> <span class="blog-author">${blog.author}</span></p>
+                        <p class="blog-content">${blog.content}</p>
+                        <button class="edit-btn" data-id="${blog.id}">Edit</button>
+                        <button class="delete-btn" data-id="${blog.id}">Delete</button>
+                    `;
+                    container.appendChild(article);
+                });
+                attachButtonEvents();
+            });
+    }
+
+    function attachButtonEvents() {
+        document.querySelectorAll(".delete-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = btn.getAttribute("data-id");
+                if (confirm("Delete this blog?")) {
+                    fetch(`/blogs/${id}`, { method: "DELETE" })
+                        .then(res => res.json())
+                        .then(() => loadBlogs());
+                }
+            });
+        });
+
+        document.querySelectorAll(".edit-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = btn.getAttribute("data-id");
+                const article = btn.closest("article");
+                const newTitle = prompt("Edit title:", article.querySelector(".blog-title").textContent);
+                if (newTitle === null) return;
+                const newContent = prompt("Edit content:", article.querySelector(".blog-content").textContent);
+                if (newContent === null) return;
+
+                fetch(`/blogs/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ title: newTitle, content: newContent })
+                })
+                    .then(res => res.json())
+                    .then(() => loadBlogs());
+            });
+        });
+    }
+
+    loadBlogs();
+</script>
+
 </body>
 </html>

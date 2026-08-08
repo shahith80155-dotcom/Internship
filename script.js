@@ -27,3 +27,31 @@ if (form) {
         form.reset();
     });
 }
+
+// ✅ Now outside — runs on every page that has #blog-list
+async function loadBlogs() {
+    let container = document.getElementById("blog-list");
+    if (!container) return;
+
+    let response = await fetch("/blogs");
+    let blogs = await response.json();
+
+    container.innerHTML = "";
+
+    if (blogs.length === 0) {
+        container.innerHTML = "<p>No blogs yet.</p>";
+        return;
+    }
+
+    blogs.forEach(blog => {
+        container.innerHTML += `
+            <article>
+                <h2>${blog.title}</h2>
+                <p><strong>Author:</strong> ${blog.author}</p>
+                <p>${blog.content}</p>
+            </article>
+        `;
+    });
+}
+
+loadBlogs();
