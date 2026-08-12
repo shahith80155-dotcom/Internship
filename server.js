@@ -9,12 +9,10 @@ const DATA_FILE = path.join(__dirname, "blogs.json");
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// Ensure blogs.json exists
 if (!fs.existsSync(DATA_FILE)) {
     fs.writeFileSync(DATA_FILE, "[]");
 }
 
-// Helper: load blogs from file
 function loadBlogs() {
     try {
         const data = fs.readFileSync(DATA_FILE, "utf-8");
@@ -25,7 +23,6 @@ function loadBlogs() {
     }
 }
 
-// Helper: save blogs to file
 function saveBlogs(blogs) {
     try {
         fs.writeFileSync(DATA_FILE, JSON.stringify(blogs, null, 2));
@@ -34,7 +31,6 @@ function saveBlogs(blogs) {
     }
 }
 
-// Add Blog
 app.post("/add-blog", (req, res) => {
     try {
         const blogs = loadBlogs();
@@ -61,28 +57,20 @@ app.post("/add-blog", (req, res) => {
     }
 });
 
-// View All Blogs
 app.get("/blogs", (req, res) => {
     try {
-        const blogs = loadBlogs();
-        res.json(blogs);
+        res.json(loadBlogs());
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: "Server error while fetching blogs." });
     }
 });
 
-// View Single Blog
 app.get("/blogs/:id", (req, res) => {
     try {
         const blogs = loadBlogs();
-        const blogId = parseInt(req.params.id);
-        const blog = blogs.find(b => b.id === blogId);
-
-        if (!blog) {
-            return res.status(404).json({ message: "Blog not found" });
-        }
-
+        const blog = blogs.find(b => b.id === parseInt(req.params.id));
+        if (!blog) return res.status(404).json({ message: "Blog not found" });
         res.json(blog);
     } catch (err) {
         console.error(err);
@@ -90,16 +78,11 @@ app.get("/blogs/:id", (req, res) => {
     }
 });
 
-// Update Blog
 app.put("/blogs/:id", (req, res) => {
     try {
         const blogs = loadBlogs();
-        const blogId = parseInt(req.params.id);
-        const blog = blogs.find(b => b.id === blogId);
-
-        if (!blog) {
-            return res.status(404).json({ message: "Blog not found" });
-        }
+        const blog = blogs.find(b => b.id === parseInt(req.params.id));
+        if (!blog) return res.status(404).json({ message: "Blog not found" });
 
         const { title, author, content } = req.body;
         if (title) blog.title = title;
@@ -107,7 +90,6 @@ app.put("/blogs/:id", (req, res) => {
         if (content) blog.content = content;
 
         saveBlogs(blogs);
-
         res.json({ message: "Blog updated successfully!", blog });
     } catch (err) {
         console.error(err);
@@ -115,20 +97,14 @@ app.put("/blogs/:id", (req, res) => {
     }
 });
 
-// Delete Blog
 app.delete("/blogs/:id", (req, res) => {
     try {
         const blogs = loadBlogs();
-        const blogId = parseInt(req.params.id);
-        const index = blogs.findIndex(b => b.id === blogId);
-
-        if (index === -1) {
-            return res.status(404).json({ message: "Blog not found" });
-        }
+        const index = blogs.findIndex(b => b.id === parseInt(req.params.id));
+        if (index === -1) return res.status(404).json({ message: "Blog not found" });
 
         blogs.splice(index, 1);
         saveBlogs(blogs);
-
         res.json({ message: "Blog deleted successfully!" });
     } catch (err) {
         console.error(err);
@@ -136,7 +112,6 @@ app.delete("/blogs/:id", (req, res) => {
     }
 });
 
-// 404 handler for unknown routes
 app.use((req, res) => {
     res.status(404).json({ message: "Route not found" });
 });

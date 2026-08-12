@@ -1,4 +1,4 @@
-// ===== ADD BLOG (used on add-blog.html) =====
+// ===== ADD BLOG (add-blog.html) =====
 const form = document.getElementById("blogForm");
 
 if (form) {
@@ -42,7 +42,7 @@ if (form) {
     });
 }
 
-// ===== VIEW / EDIT / DELETE BLOGS (used on blog.html) =====
+// ===== VIEW / EDIT / DELETE (blog.html) =====
 const container = document.getElementById("blog-list");
 
 if (container) {
