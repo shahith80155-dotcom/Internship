@@ -4,5 +4,11 @@
     "title": "Himalayas",
     "author": "Shahith",
     "content": "hi it i me shahith"
+  },
+  {
+    "id": 2,
+    "title": "Persistence Test",
+    "author": "Shahith",
+    "content": "Checking if this survives a restart."
   }
 ]
